@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { formatDate } from "@/lib/utils";
 import { AdminHeader, ConfirmSubmit } from "@/components/admin/ui";
 import { toggleMessage, deleteMessage } from "@/app/admin/actions";
+import { QuoteForward } from "@/components/admin/quote-forward";
 
 export const dynamic = "force-dynamic";
 
@@ -103,6 +104,9 @@ export default async function AdminMessagesPage() {
               <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink-600">
                 {m.message}
               </p>
+              {m.service === "Pedido de presupuesto" && (
+                <QuoteForward message={m.message} name={m.name} email={m.email} phone={m.phone} />
+              )}
 
               {/* Respuesta rápida */}
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ink-100 pt-4">

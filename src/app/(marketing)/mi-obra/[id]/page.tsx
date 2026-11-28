@@ -766,10 +766,10 @@ export default async function ObraPage({
                   {groupByAmbiente(obra.materials).map((g) => (
                     <div
                       key={g.name ?? "_sin"}
-                      className="overflow-hidden rounded-2xl border border-ink-100 bg-white"
+                      className="rounded-2xl border border-ink-100 bg-white"
                     >
                       {hasAmbientes && (
-                        <div className="flex items-center justify-between gap-3 border-b border-ink-100 bg-concrete-50 px-4 py-2.5">
+                        <div className="flex items-center justify-between gap-3 rounded-t-2xl border-b border-ink-100 bg-concrete-50 px-4 py-2.5">
                           <p className="font-display text-sm font-semibold text-ink-900">
                             {g.name ?? "Sin ambiente"}{" "}
                             <span className="font-sans font-normal text-ink-400">· {g.items.length}</span>
