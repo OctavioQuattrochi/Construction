@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { HardHat, ArrowRight, MapPin, Plus, Ruler, Archive } from "lucide-react";
+import { HardHat, ArrowRight, MapPin, Plus, Ruler, Archive, FileScan } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { Field, inputClass } from "@/components/admin/ui";
 import { SubmitButton } from "@/components/ui/loading";
@@ -201,9 +201,10 @@ export default async function MiObraPage({
           </div>
 
           {/* Crear */}
+          <div className="h-fit space-y-4 lg:sticky lg:top-24">
           <form
             action={createObra}
-            className="h-fit space-y-4 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft lg:sticky lg:top-24"
+            className="space-y-4 rounded-3xl border border-ink-100 bg-white p-6 shadow-soft"
           >
             <h2 className="flex items-center gap-2 font-display font-semibold text-ink-900">
               <Plus className="h-4 w-4 text-amber-500" /> Nueva obra
@@ -291,6 +292,22 @@ export default async function MiObraPage({
               inicial, se reparte entre ellas y queda como línea base.
             </p>
           </form>
+          <Link
+            href="/mi-obra/plano"
+            className="group flex items-start gap-3 rounded-3xl border border-dashed border-amber-300 bg-amber-50/60 p-5 transition-colors hover:bg-amber-50"
+          >
+            <FileScan className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+            <span className="text-sm">
+              <span className="flex items-center gap-2 font-semibold text-ink-900">
+                Estimar desde el plano
+                <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase text-ink-950">Beta</span>
+              </span>
+              <span className="mt-0.5 block text-ink-600">
+                Medí tu plano en pantalla y armamos un estimado de materiales por ambiente.
+              </span>
+            </span>
+          </Link>
+          </div>
         </div>
       </section>
     </>

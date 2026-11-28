@@ -52,6 +52,13 @@ export default function PrivacidadPage() {
             con los comercios que elegiste o con comercios de tu zona, solo para que te coticen.
           </p>
 
+          <h2 className="md-h2">Planos</h2>
+          <p>
+            Si usás “Estimar desde el plano”, el plano se abre y se mide en tu navegador: no se sube a
+            nuestros servidores ni a terceros. Queda guardado solo en tu dispositivo mientras trabajás, y en
+            BildAp se guardan únicamente las medidas, respuestas y materiales que decidas cargar en tu obra.
+          </p>
+
           <h2 className="md-h2">Qué NO hacemos</h2>
           <p className="md-p">
             No vendemos ni compartimos tus datos con terceros con fines

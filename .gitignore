@@ -31,3 +31,6 @@ yarn-error.log*
 
 # Datos fuente del directorio (el repo es público)
 *.xlsx
+
+# Planos de prueba (privados, no se suben)
+planos-prueba/

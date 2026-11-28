@@ -39,6 +39,10 @@ export function materialLabel(key: string): string {
   return PRICE_MAP[key]?.label ?? key.replace(/_/g, " ");
 }
 
+export function materialUnit(key: string): string | undefined {
+  return PRICE_MAP[key]?.unit;
+}
+
 function resolvePrice(key: string): { label: string; unit: string; price: number } | null {
   const ref = PRICE_MAP[key];
   if (!ref) return null;

@@ -13,6 +13,7 @@ import {
 } from "@/lib/obra-metrics";
 import { tasksFor, progressFromTasks } from "@/lib/obra-tasks";
 import { cleanAmbiente } from "@/lib/obra-ambientes";
+import { DEFAULT_RUBROS } from "@/lib/obra-defaults";
 
 async function requireMember() {
   const session = await getMemberSession();
@@ -76,19 +77,8 @@ export async function createObra(fd: FormData) {
     },
   });
   // Rubros por defecto: las etapas típicas de una obra.
-  const defaults = [
-    "Movimiento de suelos",
-    "Fundaciones",
-    "Estructura",
-    "Mampostería",
-    "Techos",
-    "Instalaciones",
-    "Revoques",
-    "Pisos y revestimientos",
-    "Terminaciones",
-  ];
   await db.obraRubro.createMany({
-    data: defaults.map((name, i) => ({ obraId: obra.id, name, order: i })),
+    data: DEFAULT_RUBROS.map((name, i) => ({ obraId: obra.id, name, order: i })),
   });
 
   // Presupuesto inicial: se reparte con el MISMO mecanismo que "repartir por
