@@ -29,6 +29,8 @@ import type {
   Availability,
 } from "@/lib/providers/types";
 import { productMatch } from "@/lib/providers/match";
+import { useZone } from "@/components/directory/use-zone";
+import { providerServes } from "@/lib/directory/geo";
 import { useBasket } from "./use-basket";
 import { ComparatorBasket } from "./comparator-basket";
 import { trackSearch, trackOfferClick, trackBasketAdd } from "@/lib/track";
@@ -221,6 +223,10 @@ export function ComparatorClient() {
   const [showReference, setShowReference] = useState(false);
   const [onlyStock, setOnlyStock] = useState(false);
   const [providerId, setProviderId] = useState("all");
+  // Zona: por defecto solo comercios que venden en la provincia elegida (más los nacionales).
+  const [zone] = useZone();
+  const [onlyZone, setOnlyZone] = useState(true);
+  const zoneProv = zone && onlyZone ? zone.provincia : null;
 
   const liveIds = useMemo(
     () =>
@@ -251,11 +257,13 @@ export function ComparatorClient() {
       products = products.filter((p) => p.availability === "in_stock");
     if (providerId !== "all")
       products = products.filter((p) => p.provider.id === providerId);
+    if (zoneProv)
+      products = products.filter((p) => providerServes(p.provider.region, zoneProv));
     const g = groupClient(products);
     return sortBy === "price-desc"
       ? [...g].sort((a, b) => (b.min ?? -Infinity) - (a.min ?? -Infinity))
       : g;
-  }, [data, showReference, onlyStock, providerId, sortBy, liveIds]);
+  }, [data, showReference, onlyStock, providerId, sortBy, liveIds, zoneProv]);
 
   const filteredOffers = useMemo(
     () => groups.reduce((n, g) => n + g.offers.length, 0),
@@ -266,6 +274,10 @@ export function ComparatorClient() {
     if (!data) return 0;
     return data.products.filter((p) => !liveIds.has(p.provider.id)).length;
   }, [data, liveIds]);
+  const outOfZoneCount = useMemo(() => {
+    if (!data || !zone) return 0;
+    return data.products.filter((p) => !providerServes(p.provider.region, zone.provincia)).length;
+  }, [data, zone]);
   const hasFilters = showReference || onlyStock || providerId !== "all";
   function clearFilters() {
     setShowReference(false);
@@ -422,6 +434,22 @@ export function ComparatorClient() {
               </option>
             ))}
           </select>
+
+          {zone && outOfZoneCount > 0 && (
+            <button
+              onClick={() => setOnlyZone((v) => !v)}
+              title={`${outOfZoneCount} ofertas son de comercios que no venden en ${zone.provincia}`}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
+                onlyZone
+                  ? "border-amber-500 bg-amber-500/10 text-amber-700"
+                  : "border-ink-200 text-ink-600 hover:border-ink-300"
+              )}
+            >
+              <span className="h-2 w-2 rounded-full bg-amber-500" />
+              {onlyZone ? `Solo lo que vende en ${zone.provincia}` : "Todas las zonas"}
+            </button>
+          )}
 
           {referenceOnlyCount > 0 && (
             <button

@@ -12,6 +12,7 @@ import {
   type ProjectType,
 } from "@/lib/obra-metrics";
 import { tasksFor, progressFromTasks } from "@/lib/obra-tasks";
+import { cleanAmbiente } from "@/lib/obra-ambientes";
 
 async function requireMember() {
   const session = await getMemberSession();
@@ -229,8 +230,8 @@ export async function approveAdjustment(fd: FormData) {
   const obraId = str(fd, "obraId");
   // Aprobar es potestad de quien administra la obra (el propietario/creador).
   await manageObra(obraId, m.id, m.email);
-  await db.obraAdjustment.update({
-    where: { id: str(fd, "id") },
+  await db.obraAdjustment.updateMany({
+    where: { id: str(fd, "id"), obraId },
     data: { approved: true },
   });
   revalidatePath(`/mi-obra/${obraId}`);
@@ -240,7 +241,7 @@ export async function deleteAdjustment(fd: FormData) {
   const m = await requireMember();
   const obraId = str(fd, "obraId");
   await ownObra(obraId, m.id, m.email);
-  await db.obraAdjustment.delete({ where: { id: str(fd, "id") } });
+  await db.obraAdjustment.deleteMany({ where: { id: str(fd, "id"), obraId } });
   revalidatePath(`/mi-obra/${obraId}`);
 }
 
@@ -312,7 +313,7 @@ export async function removeFromObra(fd: FormData) {
   const m = await requireMember();
   const obraId = str(fd, "obraId");
   await manageObra(obraId, m.id, m.email);
-  await db.obraMember.delete({ where: { id: str(fd, "id") } });
+  await db.obraMember.deleteMany({ where: { id: str(fd, "id"), obraId } });
   revalidatePath(`/mi-obra/${obraId}`);
 }
 
@@ -327,7 +328,7 @@ export async function saveRubro(fd: FormData) {
     budgeted: num(fd, "budgeted"),
     progress: Math.max(0, Math.min(100, Math.round(num(fd, "progress")))),
   };
-  if (id) await db.obraRubro.update({ where: { id }, data });
+  if (id) await db.obraRubro.updateMany({ where: { id, obraId }, data });
   else await db.obraRubro.create({ data: { ...data, obraId } });
   revalidatePath(`/mi-obra/${obraId}`);
 }
@@ -392,7 +393,7 @@ export async function deleteRubro(fd: FormData) {
   const m = await requireMember();
   const obraId = str(fd, "obraId");
   await ownObra(obraId, m.id, m.email);
-  await db.obraRubro.delete({ where: { id: str(fd, "id") } });
+  await db.obraRubro.deleteMany({ where: { id: str(fd, "id"), obraId } });
   revalidatePath(`/mi-obra/${obraId}`);
 }
 
@@ -405,6 +406,7 @@ export async function saveMaterial(fd: FormData) {
     data: {
       obraId,
       label: str(fd, "label"),
+      ambiente: cleanAmbiente(str(fd, "ambiente")),
       qty: num(fd, "qty"),
       unit: str(fd, "unit") || null,
       unitPrice: num(fd, "unitPrice") || null,
@@ -413,24 +415,37 @@ export async function saveMaterial(fd: FormData) {
     },
   });
   revalidatePath(`/mi-obra/${obraId}`);
+  redirect(`/mi-obra/${obraId}?tab=materiales`);
 }
 
 export async function setMaterialStatus(fd: FormData) {
   const m = await requireMember();
   const obraId = str(fd, "obraId");
   await ownObra(obraId, m.id, m.email);
-  await db.obraMaterial.update({
-    where: { id: str(fd, "id") },
+  await db.obraMaterial.updateMany({
+    where: { id: str(fd, "id"), obraId },
     data: { status: str(fd, "status") },
   });
   revalidatePath(`/mi-obra/${obraId}`);
+}
+
+export async function setMaterialAmbiente(fd: FormData) {
+  const m = await requireMember();
+  const obraId = str(fd, "obraId");
+  await ownObra(obraId, m.id, m.email);
+  await db.obraMaterial.updateMany({
+    where: { id: str(fd, "id"), obraId },
+    data: { ambiente: cleanAmbiente(str(fd, "ambiente")) },
+  });
+  revalidatePath(`/mi-obra/${obraId}`);
+  redirect(`/mi-obra/${obraId}?tab=materiales`);
 }
 
 export async function deleteMaterial(fd: FormData) {
   const m = await requireMember();
   const obraId = str(fd, "obraId");
   await ownObra(obraId, m.id, m.email);
-  await db.obraMaterial.delete({ where: { id: str(fd, "id") } });
+  await db.obraMaterial.deleteMany({ where: { id: str(fd, "id"), obraId } });
   revalidatePath(`/mi-obra/${obraId}`);
 }
 
@@ -455,7 +470,7 @@ export async function deleteExpense(fd: FormData) {
   const m = await requireMember();
   const obraId = str(fd, "obraId");
   await ownObra(obraId, m.id, m.email);
-  await db.obraExpense.delete({ where: { id: str(fd, "id") } });
+  await db.obraExpense.deleteMany({ where: { id: str(fd, "id"), obraId } });
   revalidatePath(`/mi-obra/${obraId}`);
 }
 
@@ -480,7 +495,7 @@ export async function deleteLog(fd: FormData) {
   const m = await requireMember();
   const obraId = str(fd, "obraId");
   await ownObra(obraId, m.id, m.email);
-  await db.obraLog.delete({ where: { id: str(fd, "id") } });
+  await db.obraLog.deleteMany({ where: { id: str(fd, "id"), obraId } });
   revalidatePath(`/mi-obra/${obraId}`);
 }
 

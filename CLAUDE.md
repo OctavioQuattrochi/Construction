@@ -20,6 +20,9 @@ BildAp es la única identidad pública: sin nombres personales en sitio, SEO, JS
 - Calculadoras por etapa → "agregar a mi obra".
 - Comparador: scraping en vivo (Casa Manrique, Easy, Sodimac, Merlino, De Diego); precios de referencia ocultos por defecto. Índice/histórico de precios, lista de compra.
 - `/mi-cuenta`: favoritos, presupuestos guardados, presupuesto de obra con precios reales.
+- **Dónde comprar** (`/donde-comprar`): directorio nacional de 169 comercios en 24 jurisdicciones. Datos estáticos en `src/lib/directory/data.ts`, generados desde el Excel del dueño (no commiteado), sin los registros históricos. Zona por GPS (a pedido, vía Georef de datos.gob.ar) o manual; se guarda solo en el navegador (`localStorage` `bildap_zone`). El comparador filtra por esa zona (`providerServes`).
+- **Pedido de presupuesto** (`/api/presupuesto`): llega a Mensajes del panel con servicio "Pedido de presupuesto" y los contactos de cada comercio. Por ahora el equipo lo reenvía a mano.
+- **Ambientes en Mi Obra:** `ObraMaterial.ambiente` es opcional. Los materiales se agrupan por ambiente con subtotal, y hay un botón "Pedí presupuesto de esta lista".
 - Contenido: Centro de Conocimiento (blog), noticias, profesionales, inmuebles, newsletter, contacto (form + email). Todo administrable por el CMS admin.
 
 ## Administración
@@ -39,6 +42,8 @@ Guía para el administrador: `docs/BILDAP-Guia-Rapida-Administracion.pdf` (6 pá
 - Correr `npm run build` (incluye lint + tipos) antes de cada push a `main`; push = deploy a producción.
 - No hacer polling de Netlify después del push: el usuario confirma.
 - Secretos solo en env vars de Netlify; nunca en git.
+- `Permissions-Policy` permite `geolocation=(self)`: lo necesita "Dónde comprar". No volver a `geolocation=()`.
+- Mi Obra: toda modificación o borrado va con `{ id, obraId }` (`updateMany`/`deleteMany`), nunca solo por `id`.
 - **La `.env` local apunta a Neon de producción.** No correr `db push`, seed ni la app en local sin revisarlo. Para probar o sacar capturas: copia del repo sin esa `.env` + Postgres local + `prisma/seed.ts`.
 - No inventar precios ni cifras: solo datos ciertos.
 - No sobredimensionar: lo diferido está en `BACKLOG-POST-USUARIOS.md`. Cambios mínimos, sin refactors no pedidos.

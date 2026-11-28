@@ -3,6 +3,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ComparatorClient } from "@/components/comparator/comparator-client";
 import { PriceIndexSection } from "@/components/comparator/price-index-section";
 import { Dot } from "@/components/ui/badge";
+import Link from "next/link";
+import { ZonePicker } from "@/components/directory/zone-picker";
 
 export const metadata: Metadata = {
   title: "Comparador de precios de materiales",
@@ -34,7 +36,15 @@ export default function ComparadorPage() {
       </PageHeader>
 
       <section className="container-x -mt-8 pb-24">
+        <ZonePicker className="mb-6" />
         <ComparatorClient />
+        <Link
+          href="/donde-comprar"
+          className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-medium text-ink-800 hover:border-amber-400"
+        >
+          <span>¿No encontrás lo que buscás? Pedí presupuesto a comercios de tu zona</span>
+          <span className="text-amber-600">→</span>
+        </Link>
 
         <div className="mt-12 flex items-start gap-3 rounded-2xl border border-ink-100 bg-concrete-50 p-5 text-sm text-ink-500">
           <Dot color="#f0a500" />

@@ -7,6 +7,7 @@ import { HardHat, Loader2, X } from "lucide-react";
 import { materialLabel } from "@/lib/budget";
 import { trackMaterialsToObra } from "@/lib/track";
 import type { BudgetItem } from "@/lib/calculators";
+import { AMBIENTES_SUGERIDOS } from "@/lib/obra-ambientes";
 
 // Manda los materiales del cálculo a una obra del usuario.
 export function AddToObraButton({
@@ -20,6 +21,7 @@ export function AddToObraButton({
   const [open, setOpen] = useState(false);
   const [obras, setObras] = useState<{ id: string; name: string }[]>([]);
   const [loading, setLoading] = useState(false);
+  const [ambiente, setAmbiente] = useState("");
 
   if (budget.length === 0) return null;
 
@@ -60,6 +62,7 @@ export function AddToObraButton({
           items: budget.map((b) => ({
             label: materialLabel(b.key),
             qty: Math.round(b.qty * 100) / 100,
+            ambiente: ambiente.trim() || undefined,
           })),
         }),
       });
@@ -101,6 +104,22 @@ export function AddToObraButton({
                 <X className="h-5 w-5" />
               </button>
             </div>
+            <label className="mt-4 block text-sm font-medium text-ink-700">
+              Ambiente <span className="font-normal text-ink-400">(opcional)</span>
+              <input
+                value={ambiente}
+                onChange={(e) => setAmbiente(e.target.value)}
+                list="ambientes-sugeridos"
+                maxLength={60}
+                placeholder="Ej: Cocina, Baño de arriba"
+                className="mt-1.5 w-full rounded-xl border border-ink-200 px-3 py-2 text-sm font-normal text-ink-900 outline-none focus:border-amber-500"
+              />
+              <datalist id="ambientes-sugeridos">
+                {AMBIENTES_SUGERIDOS.map((a) => (
+                  <option key={a} value={a} />
+                ))}
+              </datalist>
+            </label>
             <div className="mt-4 space-y-2">
               {obras.map((o) => (
                 <button

@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "", priority: 1, freq: "weekly" as const },
     { path: "/conocimiento", priority: 0.9, freq: "weekly" as const },
     { path: "/comparador", priority: 0.9, freq: "daily" as const },
+    { path: "/donde-comprar", priority: 0.9, freq: "weekly" as const },
     { path: "/calculadoras", priority: 0.9, freq: "weekly" as const },
     { path: "/inmuebles", priority: 0.8, freq: "daily" as const },
     { path: "/profesionales", priority: 0.8, freq: "weekly" as const },

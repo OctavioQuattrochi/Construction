@@ -240,6 +240,7 @@ model ObraMaterial {
   obraId    String
   obra      Obra     @relation(fields: [obraId], references: [id], onDelete: Cascade)
   label     String
+  ambiente  String? // cocina, baño de arriba… (agrupa los materiales por ambiente)
   qty       Float    @default(0)
   unit      String?
   unitPrice Float? // precio de referencia al momento de agregarlo

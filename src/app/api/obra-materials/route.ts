@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getMemberSession } from "@/lib/member-auth";
 import { getObraAccess, listObrasFor } from "@/lib/obra-access";
+import { cleanAmbiente } from "@/lib/obra-ambientes";
 
 export const runtime = "nodejs";
 
@@ -13,6 +14,7 @@ const schema = z.object({
     .array(
       z.object({
         label: z.string().min(1).max(160),
+        ambiente: z.string().max(60).optional(),
         qty: z.number().nonnegative(),
         unit: z.string().max(40).optional(),
         unitPrice: z.number().nonnegative().optional(),
@@ -61,6 +63,7 @@ export async function POST(req: Request) {
     data: items.map((i) => ({
       obraId,
       label: i.label,
+      ambiente: cleanAmbiente(i.ambiente),
       qty: i.qty,
       unit: i.unit ?? null,
       unitPrice: i.unitPrice ?? null,

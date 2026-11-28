@@ -20,6 +20,7 @@ import {
   FileText,
   Ruler,
   Archive,
+  DoorOpen,
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { getMemberSession } from "@/lib/member-auth";
@@ -47,6 +48,7 @@ import {
   deleteRubro,
   distributeBudget,
   saveMaterial,
+  setMaterialAmbiente,
   setMaterialStatus,
   deleteMaterial,
   saveExpense,
@@ -56,6 +58,7 @@ import {
   inviteToObra,
   removeFromObra,
 } from "../actions";
+import { AMBIENTES_SUGERIDOS, cleanAmbiente, groupByAmbiente } from "@/lib/obra-ambientes";
 
 export const metadata: Metadata = {
   title: "Mi obra",
@@ -134,6 +137,13 @@ export default async function ObraPage({
   const etapaActual = currentStage(obra.rubros);
   const superficie = formatSurface(obra.surfaceM2);
   const moneda = obra.currency;
+  const hasAmbientes = obra.materials.some((m) => cleanAmbiente(m.ambiente));
+  const ambienteOptions = [
+    ...new Set([
+      ...obra.materials.map((m) => cleanAmbiente(m.ambiente)).filter((x): x is string => !!x),
+      ...AMBIENTES_SUGERIDOS,
+    ]),
+  ];
 
   // Para el selector: las otras obras del usuario (propias + invitadas).
   const misObras = await listObrasFor(member);
@@ -733,6 +743,11 @@ export default async function ObraPage({
 
           materiales: (
           <div className="mt-6 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+            <datalist id="ambientes-obra">
+              {ambienteOptions.map((a) => (
+                <option key={a} value={a} />
+              ))}
+            </datalist>
             <div>
               {obra.materials.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-ink-200 bg-white p-8 text-center">
@@ -747,8 +762,27 @@ export default async function ObraPage({
                   </Link>
                 </div>
               ) : (
-                <div className="divide-y divide-ink-50 overflow-hidden rounded-2xl border border-ink-100 bg-white">
-                  {obra.materials.map((mat) => {
+                <div className="space-y-4">
+                  {groupByAmbiente(obra.materials).map((g) => (
+                    <div
+                      key={g.name ?? "_sin"}
+                      className="overflow-hidden rounded-2xl border border-ink-100 bg-white"
+                    >
+                      {hasAmbientes && (
+                        <div className="flex items-center justify-between gap-3 border-b border-ink-100 bg-concrete-50 px-4 py-2.5">
+                          <p className="font-display text-sm font-semibold text-ink-900">
+                            {g.name ?? "Sin ambiente"}{" "}
+                            <span className="font-sans font-normal text-ink-400">· {g.items.length}</span>
+                          </p>
+                          {g.subtotal > 0 && (
+                            <p className="text-sm font-semibold text-ink-700">
+                              {formatCurrency(g.subtotal, moneda)}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                      <div className="divide-y divide-ink-50">
+                  {g.items.map((mat) => {
                     const st = matStatus[mat.status] ?? matStatus.necesario;
                     const next =
                       mat.status === "necesario"
@@ -781,6 +815,35 @@ export default async function ObraPage({
                             {st.label}
                           </button>
                         </form>
+                        {canEdit && (
+                          <details className="relative">
+                            <summary
+                              className="flex cursor-pointer list-none items-center rounded-full p-1.5 text-ink-400 hover:bg-ink-50 hover:text-ink-700"
+                              title="Asignar ambiente"
+                            >
+                              <DoorOpen className="h-3.5 w-3.5" />
+                            </summary>
+                            <form
+                              action={setMaterialAmbiente}
+                              className="absolute right-0 z-10 mt-1 flex w-60 gap-1.5 rounded-xl border border-ink-100 bg-white p-2 shadow-elevated"
+                            >
+                              <input type="hidden" name="obraId" value={obra.id} />
+                              <input type="hidden" name="id" value={mat.id} />
+                              <input
+                                name="ambiente"
+                                list="ambientes-obra"
+                                maxLength={60}
+                                defaultValue={mat.ambiente ?? ""}
+                                placeholder="Ej: Baño de arriba"
+                                aria-label="Ambiente"
+                                className="min-w-0 flex-1 rounded-lg border border-ink-200 px-2 py-1 text-sm outline-none focus:border-amber-500"
+                              />
+                              <button type="submit" className="rounded-lg bg-amber-500 px-2.5 text-sm font-semibold text-ink-950">
+                                OK
+                              </button>
+                            </form>
+                          </details>
+                        )}
                         <form action={deleteMaterial}>
                           <input type="hidden" name="obraId" value={obra.id} />
                           <input type="hidden" name="id" value={mat.id} />
@@ -791,6 +854,16 @@ export default async function ObraPage({
                       </div>
                     );
                   })}
+                      </div>
+                    </div>
+                  ))}
+                  <Link
+                    href={`/donde-comprar?obra=${obra.id}#presupuesto`}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-ink-800 hover:border-amber-400"
+                  >
+                    <span>Pedí presupuesto de esta lista a comercios de tu zona</span>
+                    <span className="text-amber-600">→</span>
+                  </Link>
                 </div>
               )}
             </div>
@@ -804,6 +877,9 @@ export default async function ObraPage({
               <h2 className="font-display font-semibold text-ink-900">Agregar material</h2>
               <Field label="Material">
                 <input name="label" required placeholder="Cemento 50 kg" className={inputClass} />
+              </Field>
+              <Field label="Ambiente" hint="Opcional. Ej: Cocina, Baño de arriba.">
+                <input name="ambiente" list="ambientes-obra" maxLength={60} className={inputClass} />
               </Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Cantidad">

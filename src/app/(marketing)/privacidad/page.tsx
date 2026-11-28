@@ -40,6 +40,18 @@ export default function PrivacidadPage() {
               personalmente.
             </li>
           </ul>
+          <h2 className="md-h2">Ubicación y pedidos de presupuesto</h2>
+          <p>
+            Si tocás “Usar mi ubicación”, tu navegador te pide permiso. Con tu posición aproximada
+            (redondeada a 1 km) consultamos la API pública de georreferenciación del Estado (Georef,
+            datos.gob.ar) para conocer tu provincia y localidad. No guardamos tu posición en nuestros
+            servidores: la zona queda solo en tu dispositivo y la podés cambiar o borrar cuando quieras.
+          </p>
+          <p>
+            Si pedís un presupuesto, compartimos tu nombre, tus datos de contacto y tu lista de materiales
+            con los comercios que elegiste o con comercios de tu zona, solo para que te coticen.
+          </p>
+
           <h2 className="md-h2">Qué NO hacemos</h2>
           <p className="md-p">
             No vendemos ni compartimos tus datos con terceros con fines

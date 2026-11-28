@@ -61,6 +61,7 @@ export const nav = [
   { label: "Mi obra", href: "/mi-obra" },
   { label: "Calculadoras", href: "/calculadoras" },
   { label: "Comparador", href: "/comparador" },
+  { label: "Dónde comprar", href: "/donde-comprar" },
   { label: "Profesionales", href: "/profesionales" },
   { label: "Inmuebles", href: "/inmuebles" },
   { label: "Conocimiento", href: "/conocimiento" },
@@ -76,6 +77,7 @@ export const footerNav = {
   Herramientas: [
     { label: "Calculadoras", href: "/calculadoras" },
     { label: "Comparador de precios", href: "/comparador" },
+    { label: "Dónde comprar", href: "/donde-comprar" },
     { label: "Centro de Conocimiento", href: "/conocimiento" },
   ],
   Comunidad: [
