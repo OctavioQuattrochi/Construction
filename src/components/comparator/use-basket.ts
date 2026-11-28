@@ -13,24 +13,51 @@ export interface BasketItem {
 }
 
 const KEY = "bildap:lista";
+const EVT = "bildap-lista";
 
-// Lista de compra del comparador, persistida en el navegador.
+function read(): BasketItem[] {
+  try {
+    const raw = localStorage.getItem(KEY);
+    const v = raw ? JSON.parse(raw) : [];
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+// Lista de compra, persistida en el navegador y sincronizada entre todas las
+// instancias (el comparador agrega; el botón flotante global la muestra).
 export function useBasket() {
   const [items, setItems] = useState<BasketItem[]>([]);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) setItems(JSON.parse(raw));
-    } catch {
-      /* ignore */
-    }
+    setItems(read());
     setReady(true);
+    const sync = () =>
+      setItems((cur) => {
+        const next = read();
+        return JSON.stringify(next) === JSON.stringify(cur) ? cur : next;
+      });
+    window.addEventListener(EVT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(EVT, sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   useEffect(() => {
-    if (ready) localStorage.setItem(KEY, JSON.stringify(items));
+    if (!ready) return;
+    try {
+      const s = JSON.stringify(items);
+      if (localStorage.getItem(KEY) !== s) {
+        localStorage.setItem(KEY, s);
+        window.dispatchEvent(new Event(EVT));
+      }
+    } catch {
+      /* almacenamiento no disponible */
+    }
   }, [items, ready]);
 
   const add = useCallback(

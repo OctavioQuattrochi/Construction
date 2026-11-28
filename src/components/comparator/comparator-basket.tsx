@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingCart, X, Store, Minus, Plus, Trash2, ExternalLink } from "lucide-react";
 import { formatCurrency, cn } from "@/lib/utils";
 import type { useBasket } from "./use-basket";
+import { BasketToObra } from "./basket-to-obra";
 
 type Basket = ReturnType<typeof useBasket>;
 
@@ -122,6 +123,9 @@ export function ComparatorBasket({ basket }: { basket: Basket }) {
                   <span className="font-display text-xl font-bold text-amber-600">
                     {formatCurrency(basket.total)}
                   </span>
+                </div>
+                <div className="mt-3">
+                  <BasketToObra items={basket.items} />
                 </div>
                 <button
                   onClick={basket.clear}

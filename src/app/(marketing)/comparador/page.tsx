@@ -5,6 +5,7 @@ import { PriceIndexSection } from "@/components/comparator/price-index-section";
 import { Dot } from "@/components/ui/badge";
 import Link from "next/link";
 import { ZonePicker } from "@/components/directory/zone-picker";
+import { ZoneLocalNote } from "@/components/directory/zone-local-note";
 
 export const metadata: Metadata = {
   title: "Comparador de precios de materiales",
@@ -37,6 +38,7 @@ export default function ComparadorPage() {
 
       <section className="container-x -mt-8 pb-24">
         <ZonePicker className="mb-6" />
+        <ZoneLocalNote />
         <ComparatorClient />
         <Link
           href="/donde-comprar"

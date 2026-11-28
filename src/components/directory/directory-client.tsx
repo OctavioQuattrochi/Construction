@@ -179,7 +179,7 @@ export function DirectoryClient({ prefillList, obraName }: { prefillList?: strin
       {selected.length > 0 && (
         <a
           href="#presupuesto"
-          className="fixed inset-x-4 bottom-4 z-30 flex items-center justify-between rounded-full bg-ink-900 px-5 py-3 text-sm font-medium text-white shadow-elevated lg:hidden"
+          className="fixed inset-x-4 bottom-20 z-30 flex items-center justify-between rounded-full bg-ink-900 px-5 py-3 text-sm font-medium text-white shadow-elevated lg:hidden"
         >
           <span>
             {selected.length} {selected.length === 1 ? "comercio elegido" : "comercios elegidos"}

@@ -32,7 +32,6 @@ import { productMatch } from "@/lib/providers/match";
 import { useZone } from "@/components/directory/use-zone";
 import { providerServes } from "@/lib/directory/geo";
 import { useBasket } from "./use-basket";
-import { ComparatorBasket } from "./comparator-basket";
 import { trackSearch, trackOfferClick, trackBasketAdd } from "@/lib/track";
 
 const SUGGESTIONS = [
@@ -555,7 +554,6 @@ export function ComparatorClient() {
         </AnimatePresence>
       </div>
 
-      <ComparatorBasket basket={basket} />
     </div>
   );
 }

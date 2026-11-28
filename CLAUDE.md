@@ -22,6 +22,7 @@ BildAp es la única identidad pública: sin nombres personales en sitio, SEO, JS
 - `/mi-cuenta`: favoritos, presupuestos guardados, presupuesto de obra con precios reales.
 - **Dónde comprar** (`/donde-comprar`): directorio nacional de 169 comercios en 24 jurisdicciones. Datos estáticos en `src/lib/directory/data.ts`, generados desde el Excel del dueño (no commiteado), sin los registros históricos. Zona por GPS (a pedido, vía Georef de datos.gob.ar) o manual; se guarda solo en el navegador (`localStorage` `bildap_zone`). El comparador filtra por esa zona (`providerServes`).
 - **Pedido de presupuesto** (`/api/presupuesto`): llega a Mensajes del panel con servicio "Pedido de presupuesto" y los contactos de cada comercio. Por ahora el equipo lo reenvía a mano.
+- **Lista de compra:** visible en todo el sitio (`GlobalBasket` en el layout de marketing; `use-basket` sincroniza entre instancias) y con "Pasar a Mi obra" para guardarla en la cuenta. En el comparador, fuera de Córdoba, `ZoneLocalNote` ofrece pedir presupuesto a los comercios locales.
 - **Ambientes en Mi Obra:** `ObraMaterial.ambiente` es opcional. Los materiales se agrupan por ambiente con subtotal, y hay un botón "Pedí presupuesto de esta lista".
 - Contenido: Centro de Conocimiento (blog), noticias, profesionales, inmuebles, newsletter, contacto (form + email). Todo administrable por el CMS admin.
 
